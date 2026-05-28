@@ -2,25 +2,28 @@
 use std::io::{self, Write};
 use std::process::exit;
 
+fn echo(args: &[&str]) {
+    println!("{}", args.join(" "));
+}
+
 fn main() {
     loop {
         print!("$ ");
         io::stdout().flush().unwrap();
 
         let mut buf = Default::default();
+
         let _ = io::stdin().read_line(&mut buf);
 
         let input = buf.trim_end();
 
-        let (cmd, args) = match input.split_once(" ") {
-            Some((cmd, args)) => (cmd, Some(args)),
-            None => (input, None),
-        };
+        let splitted = input.split_ascii_whitespace().collect::<Vec<_>>();
 
-        match (cmd, args) {
-            ("exit", _) => exit(0),
-            ("echo", Some(value)) => println!("{value}"),
-            _ => println!("{cmd}: command not found"),
+        match splitted.as_slice() {
+            [] => continue,
+            ["exit", ..] => exit(0),
+            ["echo", args @ ..] => echo(args),
+            _ => println!("{input}: command not found"),
         }
     }
 }
