@@ -97,12 +97,11 @@ fn main() {
             Commands::Builtin(ref builtin_command) => execute_builitin(builtin_command),
             Commands::User(ExternalApp { program, args }) => match find_user_command(&program) {
                 Some(_) => {
-                    if let Ok(output) = std::process::Command::new(program)
+                    if let Ok(mut child) = std::process::Command::new(program)
                         .args(&args[1..args.len()])
-                        .output()
+                        .spawn()
                     {
-                        let _ = io::stdout().write_all(&output.stdout);
-                        let _ = io::stdout().write_all(&output.stderr);
+                        let _ = child.wait();
                     }
                 }
                 None => println!("{program}: not found"),
