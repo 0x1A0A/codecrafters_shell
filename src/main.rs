@@ -95,7 +95,18 @@ fn main() {
 
         match cmd {
             Commands::Builtin(ref builtin_command) => execute_builitin(builtin_command),
-            Commands::User(external_app) => println!("{}: command not found", external_app.program),
+            Commands::User(ExternalApp { program, args }) => match find_user_command(&program) {
+                Some(full_path) => {
+                    if let Ok(output) = std::process::Command::new(full_path)
+                        .args(&args[1..args.len()])
+                        .output()
+                    {
+                        let _ = io::stdout().write_all(&output.stdout);
+                        let _ = io::stdout().write_all(&output.stderr);
+                    }
+                }
+                None => println!("{program}: not found"),
+            },
         }
     }
 }
