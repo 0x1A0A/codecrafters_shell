@@ -96,8 +96,8 @@ fn main() {
         match cmd {
             Commands::Builtin(ref builtin_command) => execute_builitin(builtin_command),
             Commands::User(ExternalApp { program, args }) => match find_user_command(&program) {
-                Some(full_path) => {
-                    if let Ok(output) = std::process::Command::new(full_path)
+                Some(_) => {
+                    if let Ok(output) = std::process::Command::new(program)
                         .args(&args[1..args.len()])
                         .output()
                     {
