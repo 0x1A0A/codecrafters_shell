@@ -66,7 +66,10 @@ impl State {
                     self.location = self.location.join(env::var_os("HOME").unwrap());
                 }
 
-                let Ok(temp) = self.location.join(target).canonicalize() else {
+                let temp = self.location.join(target);
+
+                let Ok(temp) = temp.canonicalize() else {
+                    println!("{}: No such file or directory", temp.display());
                     return;
                 };
 
