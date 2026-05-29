@@ -1,6 +1,6 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
-use std::{env, path::PathBuf, process::exit};
+use std::{env, fs, os::unix::fs::PermissionsExt, path::PathBuf, process::exit};
 
 enum BuiltinCommand {
     Exit,
@@ -69,9 +69,11 @@ fn find_user_command(program: &str) -> Option<PathBuf> {
         Some(paths) => {
             for path in env::split_paths(&paths) {
                 let target = path.join(program);
-
-                if target.is_file() {
-                    return Some(target);
+                if let Ok(metadata) = fs::metadata(&target) {
+                    let exeutable = (metadata.permissions().mode() & 0o111) != 0;
+                    if metadata.is_file() && exeutable {
+                        return Some(target);
+                    }
                 }
             }
 
