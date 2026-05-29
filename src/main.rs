@@ -5,6 +5,7 @@ use std::process::exit;
 enum BuiltinCommand {
     Exit,
     Echo(Vec<String>),
+    Type(Vec<String>),
 }
 
 struct ExternalApp {
@@ -25,6 +26,9 @@ fn parse(input: &str) -> Option<Commands> {
         ["echo", args @ ..] => Some(Commands::Builtin(BuiltinCommand::Echo(
             args.iter().map(|a| a.to_string()).collect(),
         ))),
+        ["type", args @ ..] => Some(Commands::Builtin(BuiltinCommand::Type(
+            args.iter().map(|a| a.to_string()).collect(),
+        ))),
         [cmd, ..] => Some(Commands::User(ExternalApp {
             program: cmd.to_string(),
             args: input_args.iter().map(|a| a.to_string()).collect(),
@@ -38,6 +42,17 @@ fn execute_builitin(cmd: &BuiltinCommand) {
         BuiltinCommand::Exit => exit(0),
         BuiltinCommand::Echo(args) => {
             println!("{}", args.join(" "));
+        }
+        BuiltinCommand::Type(args) => {
+            if let Some(target) = args.first() {
+                match parse(target) {
+                    Some(Commands::Builtin(_)) => println!("{target} is a shell builtin"),
+                    Some(Commands::User(_)) => println!("{target}: not found"),
+                    None => {}
+                };
+            } else {
+                println!("missing argument");
+            }
         }
     }
 }
