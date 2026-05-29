@@ -6,6 +6,7 @@ enum BuiltinCommand {
     Exit,
     Echo(Vec<String>),
     Type(Vec<String>),
+    Pwd,
 }
 
 struct ExternalApp {
@@ -23,6 +24,7 @@ fn parse(input: &str) -> Option<Commands> {
 
     match input_args.as_slice() {
         ["exit", ..] => Some(Commands::Builtin(BuiltinCommand::Exit)),
+        ["pwd", ..] => Some(Commands::Builtin(BuiltinCommand::Pwd)),
         ["echo", args @ ..] => Some(Commands::Builtin(BuiltinCommand::Echo(
             args.iter().map(|a| a.to_string()).collect(),
         ))),
@@ -40,6 +42,11 @@ fn parse(input: &str) -> Option<Commands> {
 fn execute_builitin(cmd: &BuiltinCommand) {
     match cmd {
         BuiltinCommand::Exit => exit(0),
+        BuiltinCommand::Pwd => {
+            if let Ok(pwd) = env::current_dir() {
+                println!("{}", pwd.display());
+            }
+        }
         BuiltinCommand::Echo(args) => {
             println!("{}", args.join(" "));
         }
