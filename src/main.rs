@@ -1,6 +1,6 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
-use std::process::exit;
+use std::{env, path::PathBuf, process::exit};
 
 enum BuiltinCommand {
     Exit,
@@ -47,13 +47,37 @@ fn execute_builitin(cmd: &BuiltinCommand) {
             if let Some(target) = args.first() {
                 match parse(target) {
                     Some(Commands::Builtin(_)) => println!("{target} is a shell builtin"),
-                    Some(Commands::User(_)) => println!("{target}: not found"),
+                    Some(Commands::User(ExternalApp { program, .. })) => {
+                        match find_user_command(&program) {
+                            Some(full_path) => {
+                                println!("{program} is {}", full_path.to_str().unwrap());
+                            }
+                            None => println!("{program}: not found"),
+                        }
+                    }
                     None => {}
                 };
             } else {
                 println!("missing argument");
             }
         }
+    }
+}
+
+fn find_user_command(program: &str) -> Option<PathBuf> {
+    match std::env::var_os("PATH") {
+        Some(paths) => {
+            for path in env::split_paths(&paths) {
+                let target = path.join(program);
+
+                if target.is_file() {
+                    return Some(target);
+                }
+            }
+
+            None
+        }
+        _ => None,
     }
 }
 
