@@ -65,22 +65,18 @@ fn execute_builitin(cmd: &BuiltinCommand) {
 }
 
 fn find_user_command(program: &str) -> Option<PathBuf> {
-    match std::env::var_os("PATH") {
-        Some(paths) => {
-            for path in env::split_paths(&paths) {
-                let target = path.join(program);
-                if let Ok(metadata) = fs::metadata(&target) {
-                    let exeutable = (metadata.permissions().mode() & 0o111) != 0;
-                    if metadata.is_file() && exeutable {
-                        return Some(target);
-                    }
+    if let Some(paths) = std::env::var_os("PATH") {
+        for path in env::split_paths(&paths) {
+            let target = path.join(program);
+            if let Ok(metadata) = fs::metadata(&target) {
+                let exeutable = (metadata.permissions().mode() & 0o111) != 0;
+                if metadata.is_file() && exeutable {
+                    return Some(target);
                 }
             }
-
-            None
         }
-        _ => None,
     }
+    None
 }
 
 fn main() {
